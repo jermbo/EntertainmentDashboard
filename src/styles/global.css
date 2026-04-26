@@ -1,0 +1,287 @@
+/* Pixel Palace Color Scheme */
+:root {
+  /* Backgrounds */
+  --bg-dark: #0a0a0a;
+  --bg-darker: #050505;
+  --bg-card: #1a0f2e;
+
+  /* Neon Colors */
+  --neon-magenta: #ff006e;
+  --neon-pink: #ff1493;
+  --neon-cyan: #00d4ff;
+  --neon-purple: #b000ff;
+  --neon-green: #39ff14;
+  --neon-yellow: #ffff00;
+
+  /* Text */
+  --text-primary: #ffffff;
+  --text-secondary: #b0b0b0;
+  --text-dim: #707070;
+
+  /* Borders */
+  --border-neon: var(--neon-cyan);
+
+  /* Spacing */
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 1rem;
+  --spacing-md: 1.5rem;
+  --spacing-lg: 2rem;
+  --spacing-xl: 3rem;
+
+  /* Typography - using system fonts with fallback */
+  --font-display: 'Press Start 2P', 'Courier New', monospace;
+  --font-body: 'Courier New', monospace;
+
+  /* Z-index */
+  --z-modal: 1000;
+  --z-nav: 100;
+}
+
+/* Reset and Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg-darker);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  scrollbar-color: var(--neon-cyan) var(--bg-darker);
+  scrollbar-width: thin;
+}
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 0;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-darker);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--neon-cyan);
+  border-radius: 6px;
+  border: 2px solid var(--bg-darker);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-magenta);
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--neon-magenta);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: var(--spacing-md);
+}
+
+h1 {
+  font-size: 2.5rem;
+  text-shadow: 0 0 20px var(--neon-magenta), 0 0 40px var(--neon-purple);
+}
+
+h2 {
+  font-size: 2rem;
+  text-shadow: 0 0 10px var(--neon-magenta);
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+p {
+  margin-bottom: var(--spacing-sm);
+  color: var(--text-secondary);
+}
+
+a {
+  color: var(--neon-cyan);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  border-bottom: 1px solid transparent;
+}
+
+a:hover {
+  color: var(--neon-magenta);
+  text-shadow: 0 0 10px var(--neon-magenta);
+  border-bottom: 1px solid var(--neon-magenta);
+}
+
+/* Buttons */
+button {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 2px solid var(--neon-cyan);
+  padding: var(--spacing-sm) var(--spacing-md);
+  cursor: pointer;
+  font-family: var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+  font-size: 0.875rem;
+  box-shadow: inset 0 0 10px rgba(0, 212, 255, 0.1);
+}
+
+button:hover {
+  background: var(--neon-cyan);
+  color: var(--bg-dark);
+  box-shadow: 0 0 20px var(--neon-cyan), inset 0 0 10px rgba(0, 212, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: 0 0 10px var(--neon-cyan), inset 0 0 5px rgba(0, 212, 255, 0.3);
+}
+
+button:disabled {
+  border-color: var(--text-dim);
+  color: var(--text-dim);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Form Elements */
+input,
+textarea,
+select {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 2px solid var(--neon-cyan);
+  padding: var(--spacing-sm);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  margin-bottom: var(--spacing-sm);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--neon-magenta);
+  box-shadow: 0 0 20px var(--neon-magenta), inset 0 0 10px rgba(255, 0, 110, 0.1);
+}
+
+input::placeholder {
+  color: var(--text-dim);
+}
+
+/* Grid Layouts */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+.grid {
+  display: grid;
+  gap: var(--spacing-md);
+}
+
+.grid-auto {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* Utilities */
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.mt-sm {
+  margin-top: var(--spacing-sm);
+}
+
+.mt-md {
+  margin-top: var(--spacing-md);
+}
+
+.mt-lg {
+  margin-top: var(--spacing-lg);
+}
+
+.mb-sm {
+  margin-bottom: var(--spacing-sm);
+}
+
+.mb-md {
+  margin-bottom: var(--spacing-md);
+}
+
+.mb-lg {
+  margin-bottom: var(--spacing-lg);
+}
+
+.gap-sm {
+  gap: var(--spacing-sm);
+}
+
+.gap-md {
+  gap: var(--spacing-md);
+}
+
+/* Animation */
+@keyframes glow {
+  0%, 100% {
+    text-shadow: 0 0 5px var(--neon-cyan), 0 0 10px var(--neon-cyan);
+  }
+  50% {
+    text-shadow: 0 0 20px var(--neon-cyan), 0 0 30px var(--neon-cyan);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.glow {
+  animation: glow 2s infinite;
+}
+
+.pulse {
+  animation: pulse 1.5s infinite;
+}
+
+/* Media Query Defaults */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 1.75rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+  }
+
+  :root {
+    font-size: 14px;
+  }
+
+  .grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+}

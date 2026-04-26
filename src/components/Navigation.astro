@@ -1,0 +1,115 @@
+---
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { label: 'Home', href: '/' },
+  { label: 'Movies', href: '/movies/' },
+  { label: 'Games', href: '/games/' },
+  { label: 'Books', href: '/books/' },
+  { label: 'Music', href: '/music/' },
+  { label: 'Admin', href: '/admin/games/' },
+];
+---
+
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="navbar-brand">
+      <a href="/">PIXEL PALACE</a>
+    </div>
+    <ul class="nav-menu">
+      {
+        navItems.map((item) => (
+          <li>
+            <a href={item.href} class={currentPath === item.href ? 'active' : ''}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .navbar {
+    background: var(--bg-darker);
+    border-bottom: 3px solid var(--neon-cyan);
+    padding: var(--spacing-md) 0;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-nav);
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+  }
+
+  .navbar-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .navbar-brand a {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--neon-magenta);
+    text-shadow: 0 0 10px var(--neon-magenta), 0 0 20px var(--neon-purple);
+    border: none;
+  }
+
+  .navbar-brand a:hover {
+    text-shadow: 0 0 20px var(--neon-magenta), 0 0 40px var(--neon-purple);
+    border: none;
+  }
+
+  .nav-menu {
+    display: flex;
+    list-style: none;
+    gap: var(--spacing-md);
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-menu a {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+  }
+
+  .nav-menu a:hover {
+    color: var(--neon-cyan);
+    border-bottom: 2px solid var(--neon-cyan);
+    text-shadow: 0 0 10px var(--neon-cyan);
+  }
+
+  .nav-menu a.active {
+    color: var(--neon-magenta);
+    border-bottom: 2px solid var(--neon-magenta);
+    text-shadow: 0 0 10px var(--neon-magenta);
+  }
+
+  @media (max-width: 768px) {
+    .navbar-container {
+      flex-direction: column;
+      gap: var(--spacing-md);
+    }
+
+    .navbar-brand a {
+      font-size: 1.25rem;
+    }
+
+    .nav-menu {
+      gap: var(--spacing-sm);
+    }
+
+    .nav-menu a {
+      font-size: 0.75rem;
+      padding: var(--spacing-xs) var(--spacing-xs);
+    }
+  }
+</style>

@@ -1,0 +1,129 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MediaCard from '../../components/MediaCard.astro';
+
+const movies = await getCollection('movies');
+
+// Extract all unique genres
+const allGenres = Array.from(
+  new Set(movies.flatMap((movie) => movie.data.genre || []))
+).sort();
+---
+
+<BaseLayout title="Movies">
+  <div class="movies-header">
+    <h1>Movies Collection</h1>
+    <p class="collection-info">{movies.length} movies</p>
+  </div>
+
+  <div class="filter-section">
+    <label for="genre-filter">Filter by Genre:</label>
+    <select id="genre-filter">
+      <option value="">All Genres</option>
+      {allGenres.map((genre) => (
+        <option value={genre}>{genre}</option>
+      ))}
+    </select>
+  </div>
+
+  <div id="movies-grid" class="movies-grid">
+    {movies.map((movie) => (
+      <MediaCard
+        title={movie.data.title}
+        year={movie.data.year}
+        rating={movie.data.rating}
+        image={movie.data.poster}
+        genres={movie.data.genre}
+        watched={movie.data.watched}
+        type="movie"
+      />
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .movies-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-lg);
+    border-bottom: 3px solid var(--neon-cyan);
+  }
+
+  .movies-header h1 {
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .collection-info {
+    color: var(--neon-cyan);
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .filter-section {
+    margin-bottom: var(--spacing-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+  }
+
+  .filter-section label {
+    text-transform: uppercase;
+    font-weight: bold;
+    color: var(--text-primary);
+    font-size: 0.875rem;
+    letter-spacing: 1px;
+  }
+
+  .filter-section select {
+    min-width: 200px;
+  }
+
+  .movies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  @media (max-width: 768px) {
+    .movies-header h1 {
+      font-size: 2rem;
+    }
+
+    .filter-section {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .filter-section select {
+      width: 100%;
+    }
+
+    .movies-grid {
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    }
+  }
+</style>
+
+<script>
+  const genreFilter = document.getElementById('genre-filter') as HTMLSelectElement;
+  const moviesGrid = document.getElementById('movies-grid') as HTMLElement;
+
+  if (genreFilter && moviesGrid) {
+    genreFilter.addEventListener('change', (e) => {
+      const selectedGenre = (e.target as HTMLSelectElement).value;
+      const cards = moviesGrid.querySelectorAll('[data-genres]');
+
+      cards.forEach((card) => {
+        const genres = card.getAttribute('data-genres')?.split(',') || [];
+        if (selectedGenre === '' || genres.includes(selectedGenre)) {
+          (card as HTMLElement).style.display = '';
+        } else {
+          (card as HTMLElement).style.display = 'none';
+        }
+      });
+    });
+  }
+</script>

@@ -1,17 +1,146 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MediaCard from '../components/MediaCard.astro';
 
+const movies = await getCollection('movies');
+const recentMovies = movies.slice(0, 15);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Home">
+  <div class="home-hero">
+    <h1>PIXEL PALACE</h1>
+    <p class="hero-subtitle">Your Entertainment Dashboard</p>
+  </div>
+
+  <section class="collection-section">
+    <div class="section-header">
+      <h2>Recent Movies</h2>
+      <a href="/movies/" class="view-all">View All →</a>
+    </div>
+    <div class="scrollable-grid">
+      {recentMovies.map((movie) => (
+        <div class="card-wrapper">
+          <MediaCard
+            title={movie.data.title}
+            year={movie.data.year}
+            rating={movie.data.rating}
+            image={movie.data.poster}
+            genres={movie.data.genre}
+            watched={movie.data.watched}
+            type="movie"
+          />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="collection-section coming-soon">
+    <h2>Games</h2>
+    <p class="placeholder-text">Coming Soon...</p>
+  </section>
+
+  <section class="collection-section coming-soon">
+    <h2>Books</h2>
+    <p class="placeholder-text">Coming Soon...</p>
+  </section>
+
+  <section class="collection-section coming-soon">
+    <h2>Music</h2>
+    <p class="placeholder-text">Coming Soon...</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-hero {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+    padding: var(--spacing-xl) 0;
+    border-bottom: 2px solid var(--neon-cyan);
+  }
+
+  .home-hero h1 {
+    font-size: 3.5rem;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .collection-section {
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 2px solid var(--neon-cyan);
+  }
+
+  .section-header h2 {
+    margin: 0;
+  }
+
+  .view-all {
+    color: var(--neon-cyan);
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    letter-spacing: 1px;
+  }
+
+  .view-all:hover {
+    color: var(--neon-magenta);
+  }
+
+  .scrollable-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--spacing-md);
+    overflow-x: auto;
+    padding-bottom: var(--spacing-md);
+  }
+
+  .card-wrapper {
+    min-width: 150px;
+  }
+
+  .coming-soon {
+    text-align: center;
+    padding: var(--spacing-xl);
+    border: 2px dashed var(--neon-purple);
+    border-radius: 2px;
+    background: rgba(176, 0, 255, 0.05);
+  }
+
+  .placeholder-text {
+    font-size: 1.5rem;
+    color: var(--neon-purple);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .home-hero h1 {
+      font-size: 2rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1rem;
+    }
+
+    .scrollable-grid {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+
+    .card-wrapper {
+      min-width: 120px;
+    }
+  }
+</style>

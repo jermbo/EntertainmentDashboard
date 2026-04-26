@@ -1,0 +1,570 @@
+---
+interface Props {
+  games?: any[];
+}
+
+const { games = [] } = Astro.props;
+
+const consoles = [
+  'Nintendo Switch',
+  'PlayStation 5',
+  'PlayStation 4',
+  'Xbox Series X',
+  'Xbox Series S',
+  'Xbox One',
+  'PC',
+  'Nintendo 3DS',
+  'PlayStation Vita',
+  'Other',
+];
+---
+
+<div class="form-container">
+  <div class="form-card">
+    <h2>Add Game</h2>
+
+    <form id="game-intake-form">
+      <div class="form-group">
+        <label for="game-title">Game Title *</label>
+        <input
+          type="text"
+          id="game-title"
+          name="title"
+          placeholder="Enter game title..."
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="game-console">Console *</label>
+        <select id="game-console" name="console" required>
+          <option value="">Select a console...</option>
+          {consoles.map((console) => (
+            <option value={console}>{console}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label for="game-physical">
+          <input type="checkbox" id="game-physical" name="physical" />
+          Physical Copy
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="game-rating">Rating (0-10)</label>
+        <input
+          type="number"
+          id="game-rating"
+          name="rating"
+          min="0"
+          max="10"
+          step="0.1"
+          placeholder="8.5"
+        />
+      </div>
+
+      <button type="submit" id="submit-btn" class="btn-submit">
+        Look Up Game
+      </button>
+    </form>
+
+    <div id="results-section" class="results-section hidden">
+      <h3>IGDB Results</h3>
+      <div id="results-list" class="results-list"></div>
+      <div class="results-actions">
+        <button type="button" id="back-btn">← Back</button>
+      </div>
+    </div>
+
+    <div id="confirmation-section" class="confirmation-section hidden">
+      <h3>Confirm Game Details</h3>
+      <div id="confirmation-details" class="confirmation-details"></div>
+      <div class="confirmation-actions">
+        <button type="button" id="cancel-btn">Cancel</button>
+        <button type="button" id="add-btn">Add Game</button>
+      </div>
+    </div>
+
+    <div id="loading" class="loading hidden">
+      <p>Looking up game...</p>
+    </div>
+
+    <div id="message" class="message"></div>
+  </div>
+
+  <div class="existing-games">
+    <h3>Added Games ({games.length})</h3>
+    {games.length > 0 ? (
+      <ul class="games-list">
+        {games.map((game) => (
+          <li>
+            <span class="game-name">{game.data.title}</span>
+            <span class="game-console">{game.data.console}</span>
+            {game.data.physical && <span class="physical-badge">PHYSICAL</span>}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="no-games">No games added yet.</p>
+    )}
+  </div>
+</div>
+
+<style>
+  .form-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-xl);
+  }
+
+  .form-card {
+    background: var(--bg-card);
+    border: 2px solid var(--neon-cyan);
+    padding: var(--spacing-lg);
+    border-radius: 2px;
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+  }
+
+  .form-card h2 {
+    margin-top: 0;
+    border-bottom: 2px solid var(--neon-cyan);
+    padding-bottom: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .form-group {
+    margin-bottom: var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group label {
+    margin-bottom: var(--spacing-xs);
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+  }
+
+  .form-group input,
+  .form-group select {
+    padding: var(--spacing-sm);
+    font-size: 1rem;
+  }
+
+  .checkbox-group {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin: 0;
+    text-transform: none;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .checkbox-group input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .btn-submit {
+    width: 100%;
+    padding: var(--spacing-md);
+    font-size: 1rem;
+    margin-top: var(--spacing-md);
+  }
+
+  .results-section,
+  .confirmation-section {
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-lg);
+    border-top: 2px dashed var(--neon-purple);
+  }
+
+  .results-section h3,
+  .confirmation-section h3 {
+    color: var(--neon-purple);
+    margin-bottom: var(--spacing-md);
+  }
+
+  .results-list {
+    max-height: 400px;
+    overflow-y: auto;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .result-item {
+    background: var(--bg-darker);
+    border: 1px solid var(--neon-cyan);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-sm);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .result-item:hover {
+    background: rgba(0, 212, 255, 0.1);
+    border-color: var(--neon-magenta);
+  }
+
+  .result-title {
+    font-weight: bold;
+    color: var(--neon-cyan);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .result-info {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  .confirmation-details {
+    background: var(--bg-darker);
+    border: 1px solid var(--neon-cyan);
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    border-radius: 2px;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--spacing-xs) 0;
+    border-bottom: 1px dashed var(--neon-purple);
+  }
+
+  .detail-row:last-child {
+    border-bottom: none;
+  }
+
+  .detail-label {
+    font-weight: bold;
+    color: var(--neon-cyan);
+  }
+
+  .detail-value {
+    color: var(--text-primary);
+  }
+
+  .results-actions,
+  .confirmation-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: flex-end;
+  }
+
+  .results-actions button,
+  .confirmation-actions button {
+    flex: 1;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .loading {
+    text-align: center;
+    padding: var(--spacing-lg);
+    color: var(--neon-cyan);
+    animation: pulse 1.5s infinite;
+  }
+
+  .message {
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: 2px;
+    text-align: center;
+    display: none;
+  }
+
+  .message.success {
+    display: block;
+    background: rgba(57, 255, 20, 0.1);
+    border: 2px solid var(--neon-green);
+    color: var(--neon-green);
+  }
+
+  .message.error {
+    display: block;
+    background: rgba(255, 0, 110, 0.1);
+    border: 2px solid var(--neon-magenta);
+    color: var(--neon-magenta);
+  }
+
+  .existing-games {
+    background: var(--bg-card);
+    border: 2px solid var(--neon-purple);
+    padding: var(--spacing-lg);
+    border-radius: 2px;
+  }
+
+  .existing-games h3 {
+    color: var(--neon-purple);
+    margin-top: 0;
+    border-bottom: 2px solid var(--neon-purple);
+    padding-bottom: var(--spacing-md);
+  }
+
+  .games-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .games-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm);
+    border-bottom: 1px dashed var(--neon-purple);
+    gap: var(--spacing-md);
+  }
+
+  .games-list li:last-child {
+    border-bottom: none;
+  }
+
+  .game-name {
+    flex: 1;
+    color: var(--text-primary);
+    font-weight: bold;
+  }
+
+  .game-console {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .physical-badge {
+    background: var(--neon-green);
+    color: var(--bg-darker);
+    padding: 2px 6px;
+    font-size: 0.625rem;
+    font-weight: bold;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .no-games {
+    color: var(--text-dim);
+    text-align: center;
+    padding: var(--spacing-md);
+  }
+
+  @media (max-width: 1024px) {
+    .form-container {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // Form state
+  let currentGame: any = null;
+  let formData: any = {};
+
+  const form = document.getElementById('game-intake-form') as HTMLFormElement;
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
+  const loading = document.getElementById('loading') as HTMLElement;
+  const message = document.getElementById('message') as HTMLElement;
+  const resultsSection = document.getElementById('results-section') as HTMLElement;
+  const resultsList = document.getElementById('results-list') as HTMLElement;
+  const backBtn = document.getElementById('back-btn') as HTMLButtonElement;
+  const confirmationSection = document.getElementById('confirmation-section') as HTMLElement;
+  const confirmationDetails = document.getElementById('confirmation-details') as HTMLElement;
+  const cancelBtn = document.getElementById('cancel-btn') as HTMLButtonElement;
+  const addBtn = document.getElementById('add-btn') as HTMLButtonElement;
+
+  function showMessage(text: string, type: 'success' | 'error') {
+    message.textContent = text;
+    message.className = `message ${type}`;
+    setTimeout(() => {
+      message.className = 'message';
+    }, 3000);
+  }
+
+  function hideAllSections() {
+    resultsSection.classList.add('hidden');
+    confirmationSection.classList.add('hidden');
+    form.classList.remove('hidden');
+  }
+
+  function showResults(results: any[]) {
+    resultsList.innerHTML = '';
+    results.forEach((game: any, index: number) => {
+      const div = document.createElement('div');
+      div.className = 'result-item';
+      div.innerHTML = `
+        <div class="result-title">${game.name || 'Unknown'}</div>
+        <div class="result-info">
+          ${game.first_release_date ? `Release: ${new Date(game.first_release_date * 1000).getFullYear()}` : 'Release date unknown'}
+        </div>
+      `;
+      div.addEventListener('click', () => selectResult(game));
+      resultsList.appendChild(div);
+    });
+    resultsSection.classList.remove('hidden');
+  }
+
+  function selectResult(game: any) {
+    currentGame = game;
+    showConfirmation();
+  }
+
+  function showConfirmation() {
+    if (!currentGame) return;
+
+    const title = form.querySelector('#game-title') as HTMLInputElement;
+    const console_ = form.querySelector('#game-console') as HTMLSelectElement;
+    const physical = form.querySelector('#game-physical') as HTMLInputElement;
+    const rating = form.querySelector('#game-rating') as HTMLInputElement;
+
+    confirmationDetails.innerHTML = `
+      <div class="detail-row">
+        <span class="detail-label">Title:</span>
+        <span class="detail-value">${currentGame.name || title.value}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Console:</span>
+        <span class="detail-value">${console_.value}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Format:</span>
+        <span class="detail-value">${physical.checked ? 'Physical' : 'Digital'}</span>
+      </div>
+      ${rating.value ? `
+        <div class="detail-row">
+          <span class="detail-label">Rating:</span>
+          <span class="detail-value">${rating.value}/10</span>
+        </div>
+      ` : ''}
+      ${currentGame.cover?.url ? `
+        <div class="detail-row">
+          <span class="detail-label">Cover:</span>
+          <span class="detail-value">Found</span>
+        </div>
+      ` : ''}
+    `;
+
+    resultsSection.classList.add('hidden');
+    confirmationSection.classList.remove('hidden');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const title = (form.querySelector('#game-title') as HTMLInputElement).value;
+
+    if (!title.trim()) {
+      showMessage('Please enter a game title', 'error');
+      return;
+    }
+
+    loading.classList.remove('hidden');
+    submitBtn.disabled = true;
+
+    try {
+      const response = await fetch('/api/games-intake', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: 'lookup',
+          title,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to lookup game');
+      }
+
+      if (data.results && data.results.length > 0) {
+        showResults(data.results);
+      } else {
+        showMessage('No games found. Please try a different title.', 'error');
+      }
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Error looking up game', 'error');
+    } finally {
+      loading.classList.add('hidden');
+      submitBtn.disabled = false;
+    }
+  });
+
+  backBtn.addEventListener('click', () => {
+    hideAllSections();
+    currentGame = null;
+  });
+
+  cancelBtn.addEventListener('click', () => {
+    hideAllSections();
+    currentGame = null;
+  });
+
+  addBtn.addEventListener('click', async () => {
+    const title = (form.querySelector('#game-title') as HTMLInputElement).value;
+    const console_ = (form.querySelector('#game-console') as HTMLSelectElement).value;
+    const physical = (form.querySelector('#game-physical') as HTMLInputElement).checked;
+    const rating = (form.querySelector('#game-rating') as HTMLInputElement).value;
+
+    if (!title || !console_) {
+      showMessage('Please fill in all required fields', 'error');
+      return;
+    }
+
+    addBtn.disabled = true;
+    loading.classList.remove('hidden');
+
+    try {
+      const response = await fetch('/api/games-intake', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: 'add',
+          title,
+          console: console_,
+          physical,
+          rating: rating ? parseFloat(rating) : null,
+          cover: currentGame?.cover?.url || null,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to add game');
+      }
+
+      showMessage(`Added "${title}" to your collection!`, 'success');
+      form.reset();
+      hideAllSections();
+      currentGame = null;
+
+      // Reload to show new game in list
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } catch (error) {
+      showMessage(error instanceof Error ? error.message : 'Error adding game', 'error');
+    } finally {
+      addBtn.disabled = false;
+      loading.classList.add('hidden');
+    }
+  });
+</script>

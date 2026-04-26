@@ -1,0 +1,36 @@
+---
+import '../styles/global.css';
+import Navigation from '../components/Navigation.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Entertainment Dashboard' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title} - Pixel Palace</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <Navigation />
+    <main class="container">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  main {
+    padding: var(--spacing-xl) 0;
+    min-height: calc(100vh - 80px);
+  }
+</style>

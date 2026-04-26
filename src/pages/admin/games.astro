@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameIntakeForm from '../../components/GameIntakeForm.astro';
+
+const games = await getCollection('games');
+---
+
+<BaseLayout title="Admin - Games Intake">
+  <div class="admin-header">
+    <h1>Games Admin</h1>
+    <p class="admin-subtitle">Manage your game collection</p>
+  </div>
+
+  <GameIntakeForm games={games} />
+</BaseLayout>
+
+<style>
+  .admin-header {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-lg);
+    border-bottom: 3px solid var(--neon-magenta);
+  }
+
+  .admin-header h1 {
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .admin-subtitle {
+    color: var(--neon-magenta);
+    font-size: 1.125rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+</style>

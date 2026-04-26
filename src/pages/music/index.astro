@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Music">
+  <div class="coming-soon-page">
+    <h1>Music</h1>
+    <p class="coming-soon-text">Coming Soon...</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .coming-soon-page {
+    text-align: center;
+    padding: var(--spacing-xl);
+    border: 2px dashed var(--neon-purple);
+    background: rgba(176, 0, 255, 0.05);
+    border-radius: 2px;
+  }
+
+  .coming-soon-page h1 {
+    margin-bottom: var(--spacing-md);
+  }
+
+  .coming-soon-text {
+    font-size: 1.5rem;
+    color: var(--neon-purple);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+</style>
